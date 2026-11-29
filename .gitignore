@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+*.sqlite
+*.db
+*.db-journal
+.pytest_cache/
+.venv/
+venv/
+backend/.env
+
+# Node / Next.js
+node_modules/
+frontend/.next/
+frontend/out/
+frontend/.env.local
+frontend/.env*.local
+
+# Logs & OS
+*.log
+.DS_Store
+Thumbs.db
