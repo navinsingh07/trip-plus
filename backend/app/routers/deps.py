@@ -18,12 +18,15 @@ def _serializer() -> URLSafeSerializer:
 
 def set_session_cookie(response: Response, user_id: str) -> None:
     """Sign and attach the HTTP-only session cookie."""
+    settings = get_settings()
+    is_https = settings.backend_url.lower().startswith("https://")
     token = _serializer().dumps(user_id)
     response.set_cookie(
         key=COOKIE_NAME,
         value=token,
         httponly=True,
-        samesite="lax",
+        samesite="none" if is_https else "lax",
+        secure=is_https,
         max_age=60 * 60 * 24 * 30,
     )
 
