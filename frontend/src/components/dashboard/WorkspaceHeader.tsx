@@ -73,6 +73,7 @@ export function WorkspaceHeader({
     if (typeof window !== "undefined") {
       window.localStorage.removeItem("trip_plus_trips_v1");
       window.localStorage.removeItem("trip_plus_meta_v1");
+      window.localStorage.removeItem("trip_plus_user_id_v1");
     }
     router.push("/");
   }

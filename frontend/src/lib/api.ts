@@ -15,11 +15,30 @@ const API_BASE = (
   process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000"
 ).replace(/\/+$/, "");
 
+const USER_ID_STORAGE_KEY = "trip_plus_user_id_v1";
+
+export function getStoredUserId(): string | null {
+  if (typeof window === "undefined") return null;
+  return window.localStorage.getItem(USER_ID_STORAGE_KEY);
+}
+
+export function setStoredUserId(userId: string): void {
+  if (typeof window === "undefined") return;
+  window.localStorage.setItem(USER_ID_STORAGE_KEY, userId);
+}
+
+export function clearStoredUserId(): void {
+  if (typeof window === "undefined") return;
+  window.localStorage.removeItem(USER_ID_STORAGE_KEY);
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const storedUid = getStoredUserId();
   const res = await fetch(`${API_BASE}${path}`, {
     credentials: "include",
     headers: {
       "Content-Type": "application/json",
+      ...(storedUid ? { "X-User-Id": storedUid } : {}),
       ...(init?.headers || {}),
     },
     ...init,
@@ -43,10 +62,19 @@ export async function seedDemoMode(): Promise<{
   trips_created: number;
   bookings_created: number;
 }> {
-  return request("/api/demo/seed", {
+  const data = await request<{
+    user_id: string;
+    email: string;
+    trips_created: number;
+    bookings_created: number;
+  }>("/api/demo/seed", {
     method: "POST",
     body: JSON.stringify({ reset_existing: true }),
   });
+  if (data.user_id) {
+    setStoredUserId(data.user_id);
+  }
+  return data;
 }
 
 export async function syncGmail(): Promise<SyncResponse> {
@@ -54,7 +82,11 @@ export async function syncGmail(): Promise<SyncResponse> {
 }
 
 export async function fetchTrips(): Promise<TripsListResponse> {
-  return request<TripsListResponse>("/api/trips");
+  const data = await request<TripsListResponse>("/api/trips");
+  if (data.user?.id) {
+    setStoredUserId(data.user.id);
+  }
+  return data;
 }
 
 export async function draftBookingEmail(
